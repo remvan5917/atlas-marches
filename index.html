@@ -484,7 +484,9 @@ addEventListener('hashchange', () => { if (/#s-/.test(location.hash) && !/^#\/\d
 let vuePrec = '';
 function compteVue(essai = 0){ if (!PUB) return; const ch = '/' + (location.hash.replace(/#s-\w+$/, '') || '');
   if (ch === vuePrec) return; if (!(window.goatcounter && window.goatcounter.count)) { if (essai < 20) setTimeout(() => compteVue(essai + 1), 300); return; }
-  vuePrec = ch; window.goatcounter.count({ path: ch, title: document.title }); }
+  vuePrec = ch; const q = new URLSearchParams(location.search), src = q.get('utm_source') || q.get('ref');
+  window.goatcounter.count(Object.assign({ path: ch, title: document.title }, src ? { referrer: src } : {}));
+  if (location.search) try { history.replaceState(null, '', location.pathname + location.hash) } catch (e) {} }
 addEventListener('hashchange', () => compteVue());
 rendu(); compteVue();
 </script>
