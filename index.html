@@ -239,7 +239,10 @@ mark{background:color-mix(in srgb,var(--or2) 32%,transparent);color:inherit;padd
   .deux,.suite{grid-template-columns:1fr}.suite a.lend{text-align:left}
   .prose{font-size:17px}.tableau .k{padding-right:12px}.tableau .k.s{max-width:130px}
   .rub{margin-top:36px}.rub p{display:none}
-  .cs{--cel:18px}
+  .cs{--cel:18px;grid-template-columns:repeat(var(--n),minmax(12px,1fr))!important;min-width:0;gap:2px 3px}
+  .cs > span:first-child{display:none}
+  .cs .nom{grid-column:1/-1;position:static;padding:9px 0 2px;font-size:13.5px}
+  .cs .c{width:100%;height:auto;aspect-ratio:1;max-width:22px;border-radius:4px}
 }
 @media print{.filet-haut,.barre,.sommaire,.progression,.suite,.pied,.theme{display:none}.lecture{display:block}body:before{display:none}.essentiel,.bloc{box-shadow:none}}
 </style></head>
@@ -354,7 +357,7 @@ let baroL = [];
 /* ---------- la carte des sujets ---------- */
 function carteSujets(){
   const ds = D.dossiers.filter(d => d.notes).sort((a, b) => b.notes - a.notes); if (!ds.length) return '';
-  const N = CHRONO.length; let h = `<div class="cs" style="grid-template-columns:max-content repeat(${N},minmax(var(--cel),1fr))"><span></span>`;
+  const N = CHRONO.length; let h = `<div class="cs" style="--n:${N};grid-template-columns:max-content repeat(${N},minmax(var(--cel),1fr))"><span></span>`;
   let mPrec = ''; CHRONO.forEach(n => { const m = n.date.slice(0, 7); h += `<span class="j" title="${esc(n.date_longue)}">${m !== mPrec ? `<span class="m">${MC[+m.slice(5) - 1]}</span>` : ''}${+n.date.slice(8)}</span>`; mPrec = m; });
   ds.forEach(d => { h += `<a class="nom" href="#/dossier/${d.cle}">${esc(d.nom)}<span>${d.notes}</span></a>`;
     CHRONO.forEach(n => { const x = n.dossiers.find(z => z.cle === d.cle);
@@ -448,6 +451,7 @@ function rendu(){
   if (enNote) { h = note(md[1]); document.title = plat((D.notes.find(n => n.date === md[1]) || {}).titre || 'Note') + ' — ' + NOM; }
   else { const m = r.match(/^dossier\/(\w+)$/); etat.d = m ? m[1] : ''; h = m && !etat.q ? dossier(m[1]) : accueil(); document.title = NOM + ' — le kiosque'; }
   puces(); $('#app').innerHTML = h;
+  document.querySelectorAll('.carte-sujets').forEach(e => { e.scrollLeft = e.scrollWidth; });  // (s'il faut faire défiler : on arrive sur les notes les plus récentes)
   if (enNote) {
     $('#compte').textContent = `n° ${NUM[md[1]]} sur ${D.notes.length}`;
     const liens = [...document.querySelectorAll('.sommaire a[data-s]')];
